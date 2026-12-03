@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:wild_spot/pages/login_page.dart';
 
 import 'core/app_theme.dart';
 import 'core/user_scope.dart';
@@ -49,7 +50,7 @@ class _WildspotAppState extends State<WildspotApp> {
         debugShowCheckedModeBanner: false,
         theme: buildWsTheme(),
         // Aplikasi dimulai dari halaman Welcome/Login
-        home: const AppShell(),
+        home: const LoginScreen(),
       ),
     );
   }

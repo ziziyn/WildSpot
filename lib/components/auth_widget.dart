@@ -45,24 +45,7 @@ class AuthScaffold extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(height: 8),
-
-                        Transform.translate(
-                          offset: const Offset(-15, 25),
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            alignment: Alignment.centerLeft,
-                            icon: const Icon(
-                              Icons.arrow_back_ios_new_rounded,
-                              size: 30,
-                            ),
-                            color: scheme.onSurface,
-                            onPressed: () {
-                              Navigator.of(context).maybePop();
-                            },
-                          ),
-                        ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 42),
 
                         title,
 
