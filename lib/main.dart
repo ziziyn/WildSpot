@@ -9,7 +9,6 @@ import 'pages/explore_page.dart';
 import 'pages/home_page.dart';
 import 'pages/mission_page.dart';
 import 'pages/observation_page.dart';
-import 'pages/welcome_page.dart';
 import 'repositories/mock_community_repository.dart';
 
 void main() {
@@ -50,7 +49,7 @@ class _WildspotAppState extends State<WildspotApp> {
         debugShowCheckedModeBanner: false,
         theme: buildWsTheme(),
         // Aplikasi dimulai dari halaman Welcome/Login
-        home: const WelcomeScreen(),
+        home: const AppShell(),
       ),
     );
   }
