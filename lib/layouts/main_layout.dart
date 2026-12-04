@@ -4,6 +4,7 @@ import '../components/custom_app_bar.dart';
 import '../components/bottom_nav.dart';
 import '../pages/profile_page.dart';
 import '../pages/settings_page.dart';
+import '../pages/help_page.dart';
 
 /// Wrapper reusable: Custom App Bar + [body] + Bottom Navigation Bar.
 class MainLayout extends StatelessWidget {
@@ -26,12 +27,13 @@ class MainLayout extends StatelessWidget {
       appBar: CustomAppBar(
         title: title,
         onNotificationTap: () {},
-        onSettingsTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
-        ),
-        onProfileTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const ProfilePage()),
-        ),
+        onSettingsTap: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const SettingsPage())),
+        onHelpTap: () => Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => const HelpPage())),
+        onProfileTap: () => Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => const ProfilePage())),
       ),
       body: body,
       bottomNavigationBar: BottomNav(

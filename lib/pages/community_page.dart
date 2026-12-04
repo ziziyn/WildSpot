@@ -8,6 +8,7 @@ import '../components/custom_app_bar.dart';
 import '../models/community_post.dart';
 import '../pages/profile_page.dart';
 import '../pages/settings_page.dart';
+import '../pages/help_page.dart';
 import '../repositories/community_repository.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -54,11 +55,16 @@ class _GeoFilterState {
   }
 
   static double _haversineKm(
-      double lat1, double lon1, double lat2, double lon2) {
+    double lat1,
+    double lon1,
+    double lat2,
+    double lon2,
+  ) {
     const r = 6371.0;
     final dLat = _rad(lat2 - lat1);
     final dLon = _rad(lon2 - lon1);
-    final a = math.pow(math.sin(dLat / 2), 2) +
+    final a =
+        math.pow(math.sin(dLat / 2), 2) +
         math.cos(_rad(lat1)) *
             math.cos(_rad(lat2)) *
             math.pow(math.sin(dLon / 2), 2);
@@ -73,11 +79,7 @@ class _GeoFilterState {
 // ═══════════════════════════════════════════════════════════════════════════
 
 class CommunityPage extends StatefulWidget {
-  const CommunityPage({
-    super.key,
-    required this.repository,
-    this.onTabChanged,
-  });
+  const CommunityPage({super.key, required this.repository, this.onTabChanged});
 
   final CommunityRepository repository;
   final ValueChanged<int>? onTabChanged;
@@ -112,8 +114,7 @@ class _CommunityPageState extends State<CommunityPage>
   // ── State mutations ────────────────────────────────────────────────────────
 
   void _replace(CommunityPost post, CommunityPost Function(CommunityPost) map) {
-    CommunityPost? mapped(CommunityPost c) =>
-        c.id == post.id ? map(c) : null;
+    CommunityPost? mapped(CommunityPost c) => c.id == post.id ? map(c) : null;
     setState(() {
       _following = [for (final c in _following) mapped(c) ?? c];
       _discovery = [for (final c in _discovery) mapped(c) ?? c];
@@ -164,12 +165,13 @@ class _CommunityPageState extends State<CommunityPage>
         title: 'Community',
         onSearchTap: _openSearch,
         onNotificationTap: () {},
-        onSettingsTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
-        ),
-        onProfileTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const ProfilePage()),
-        ),
+        onSettingsTap: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const SettingsPage())),
+        onHelpTap: () => Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => const HelpPage())),
+        onProfileTap: () => Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => const ProfilePage())),
       ),
       body: NestedScrollView(
         physics: const BouncingScrollPhysics(
@@ -190,10 +192,7 @@ class _CommunityPageState extends State<CommunityPage>
           controller: _tabCtrl,
           children: [
             // Following — clean chronological feed, no filter row.
-            _CommunityFeed(
-              posts: _following,
-              onLike: _toggleLike,
-            ),
+            _CommunityFeed(posts: _following, onLike: _toggleLike),
             // Discovery — has hide-on-scroll filter chip bar.
             _CommunityFeed(
               posts: _filteredDiscovery,
@@ -279,8 +278,9 @@ class _PinnedCommunityHeader extends SliverPersistentHeaderDelegate {
             labelColor: cs.primary,
             unselectedLabelColor: cs.onSurfaceVariant,
             labelStyle: text.labelLarge?.copyWith(color: cs.primary),
-            unselectedLabelStyle:
-                text.labelLarge?.copyWith(color: cs.onSurfaceVariant),
+            unselectedLabelStyle: text.labelLarge?.copyWith(
+              color: cs.onSurfaceVariant,
+            ),
             dividerColor: cs.outlineVariant,
             tabs: const [
               Tab(text: 'Following'),
@@ -335,8 +335,7 @@ class _CommunityFeed extends StatelessWidget {
             // Absorbs the 48dp TabBar overlap so content starts at the right
             // vertical position inside the NestedScrollView.
             SliverOverlapInjector(
-              handle:
-                  NestedScrollView.sliverOverlapAbsorberHandleFor(ctx),
+              handle: NestedScrollView.sliverOverlapAbsorberHandleFor(ctx),
             ),
             // ── Pinned filter chip bar (Discovery only) ───────────────
             // Lives inside the CustomScrollView as a pinned SliverPersistentHeader
@@ -359,20 +358,16 @@ class _CommunityFeed extends StatelessWidget {
               )
             else
               SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final post = posts[index];
-                    return CommunityPostCard(
-                      key: ValueKey(post.id),
-                      post: post,
-                      onLike: () => onLike(post),
-                    );
-                  },
-                  childCount: posts.length,
-                ),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final post = posts[index];
+                  return CommunityPostCard(
+                    key: ValueKey(post.id),
+                    post: post,
+                    onLike: () => onLike(post),
+                  );
+                }, childCount: posts.length),
               ),
-            const SliverToBoxAdapter(
-                child: SizedBox(height: _kFeedClearance)),
+            const SliverToBoxAdapter(child: SizedBox(height: _kFeedClearance)),
           ],
         ),
       ),
@@ -427,7 +422,10 @@ class _FilterBarDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   Widget build(
-      BuildContext context, double shrinkOffset, bool overlapsContent) {
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
     final cs = Theme.of(context).colorScheme;
 
     return Material(
@@ -440,17 +438,14 @@ class _FilterBarDelegate extends SliverPersistentHeaderDelegate {
         child: SizedBox(
           height: _kFilterBarHeight,
           child: Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
                 // ── Near You ────────────────────────────────────────
                 FilterChip(
                   showCheckmark: false,
                   avatar: Icon(
-                    nearYouActive
-                        ? Icons.near_me
-                        : Icons.near_me_outlined,
+                    nearYouActive ? Icons.near_me : Icons.near_me_outlined,
                     size: 16,
                     color: nearYouActive
                         ? cs.onSecondaryContainer
@@ -460,9 +455,10 @@ class _FilterBarDelegate extends SliverPersistentHeaderDelegate {
                   selected: nearYouActive,
                   onSelected: (_) => onNearYouToggle(),
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 4, vertical: 0),
-                  labelPadding:
-                      const EdgeInsets.only(left: 2, right: 6),
+                    horizontal: 4,
+                    vertical: 0,
+                  ),
+                  labelPadding: const EdgeInsets.only(left: 2, right: 6),
                 ),
                 const SizedBox(width: 8),
                 // ── Discussions ──────────────────────────────────────
@@ -479,9 +475,10 @@ class _FilterBarDelegate extends SliverPersistentHeaderDelegate {
                   selected: discussionsOnly,
                   onSelected: (_) => onDiscussionsToggle(),
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 4, vertical: 0),
-                  labelPadding:
-                      const EdgeInsets.only(left: 2, right: 6),
+                    horizontal: 4,
+                    vertical: 0,
+                  ),
+                  labelPadding: const EdgeInsets.only(left: 2, right: 6),
                 ),
               ],
             ),
@@ -510,8 +507,11 @@ class _NearYouEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.location_off_outlined,
-                size: 64, color: cs.onSurfaceVariant),
+            Icon(
+              Icons.location_off_outlined,
+              size: 64,
+              color: cs.onSurfaceVariant,
+            ),
             const SizedBox(height: 16),
             Text(
               'No sightings nearby',
@@ -553,8 +553,7 @@ class _DiscussionsEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.forum_outlined,
-                size: 64, color: cs.onSurfaceVariant),
+            Icon(Icons.forum_outlined, size: 64, color: cs.onSurfaceVariant),
             const SizedBox(height: 16),
             Text(
               'No discussions found',
@@ -604,10 +603,10 @@ class _CommunitySearchDelegate extends SearchDelegate<void> {
 
   @override
   Widget? buildLeading(BuildContext context) => IconButton(
-        onPressed: () => close(context, null),
-        tooltip: 'Back',
-        icon: const Icon(Icons.arrow_back),
-      );
+    onPressed: () => close(context, null),
+    tooltip: 'Back',
+    icon: const Icon(Icons.arrow_back),
+  );
 
   @override
   Widget buildResults(BuildContext context) => _results(context);
