@@ -1,5 +1,33 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_theme.dart';
+
+class FaqItem {
+  final String question;
+  final String answer;
+
+  const FaqItem({required this.question, required this.answer});
+}
+
+class HelpCategory {
+  final String title;
+  final IconData icon;
+  final List<FaqItem> questions;
+
+  const HelpCategory({
+    required this.title,
+    required this.icon,
+    required this.questions,
+  });
+}
+
+class FaqSearchResult {
+  final String category;
+  final FaqItem faq;
+
+  const FaqSearchResult({required this.category, required this.faq});
+}
+
 class HelpPage extends StatefulWidget {
   const HelpPage({super.key});
 
@@ -10,23 +38,41 @@ class HelpPage extends StatefulWidget {
 class _HelpPageState extends State<HelpPage> {
   final TextEditingController _searchController = TextEditingController();
 
-  String searchQuery = '';
+  String _searchQuery = '';
 
-  final Color primaryGreen = const Color(0xFF286341);
-  final Color backgroundColor = const Color(0xFFF5FAF4);
-
-  final List<HelpCategory> categories = [
+  final List<HelpCategory> categories = const [
     HelpCategory(
       title: 'Getting Started',
       icon: Icons.rocket_launch_outlined,
       questions: [
-        HelpQuestion(
+        FaqItem(
           question: 'What is WildSpot?',
-          answer: 'WildSpot is an application that helps you explore, observe, and learn about biodiversity around you.',
+          answer:
+              'WildSpot is a mobile application that helps you explore, observe, '
+              'and document wildlife around you. You can discover wildlife-related '
+              'information, submit observations, participate in missions, and '
+              'connect with other users who share an interest in nature. '
+              'The application encourages users to become more aware of wildlife '
+              'and contribute to documenting biodiversity.',
         ),
-        HelpQuestion(
+        FaqItem(
           question: 'How do I get started?',
-          answer: 'Start by exploring the Home page, discovering missions, and recording your observations.',
+          answer:
+              'First, create an account or sign in to your existing account. '
+              'Complete your profile so your account information is up to date. '
+              'After that, explore the available menus and read the instructions '
+              'for each feature. You can start by browsing wildlife observations, '
+              'joining available missions, or exploring the Community section.',
+        ),
+        FaqItem(
+          question: 'How do I use the app?',
+          answer:
+              'Use the navigation menu to access the features available in '
+              'WildSpot. You can browse wildlife observations, submit your own '
+              'observations, join available missions, check your badges, and '
+              'visit the Community section. Each feature has its own purpose, '
+              'so open the relevant menu and follow the instructions displayed '
+              'on the screen.',
         ),
       ],
     ),
@@ -34,13 +80,56 @@ class _HelpPageState extends State<HelpPage> {
       title: 'Missions & Badges',
       icon: Icons.workspace_premium_outlined,
       questions: [
-        HelpQuestion(
-          question: 'How do I complete a mission?',
-          answer: 'Open the Missions page, select an available mission, and follow the instructions until you complete it.',
+        FaqItem(
+          question: 'What are missions?',
+          answer:
+              'Missions are activities designed to encourage users to explore '
+              'nature and contribute wildlife observations. Each mission has '
+              'its own description, objectives, and requirements. Some missions '
+              'may involve observing wildlife, documenting findings, or completing '
+              'specific activities. Read the mission details carefully before '
+              'starting so you understand what needs to be completed.',
         ),
-        HelpQuestion(
+        FaqItem(
+          question: 'How can I join a mission?',
+          answer:
+              'Open the Missions section and browse the available missions. '
+              'Select a mission to view its description, objectives, and '
+              'requirements. If the mission provides a join or start option, '
+              'select it to participate. Make sure you understand the mission '
+              'instructions before beginning the required activities.',
+        ),
+        FaqItem(
+          question: 'How can I complete a mission?',
+          answer:
+              'Open the Missions section and select an available mission. Read '
+              'the mission description, requirements, and instructions shown on '
+              'its detail page. Complete the required activity and follow the '
+              'in-app submission process, if one is provided. Make sure your '
+              'submission meets the stated requirements. Check the mission status '
+              'afterward to see whether your progress has been recorded.',
+        ),
+        FaqItem(
           question: 'How do I earn badges?',
-          answer: 'Badges are earned by completing specific activities and achievements in WildSpot.',
+          answer:
+              'Badges are rewards associated with completing missions or '
+              'achieving specific activities in the application. Each badge may '
+              'have different requirements, depending on the achievement. Open '
+              'the Missions or Badges section to review the available achievements '
+              'and their conditions. Once the required activity is completed, '
+              'the corresponding badge can be awarded according to the app\'s '
+              'achievement rules.',
+        ),
+        FaqItem(
+          question: 'Where can I check my mission progress?',
+          answer:
+              'Open the Missions section and select the mission you want to '
+              'check. Review the status or progress information displayed on '
+              'the mission page. If the application provides a completed, ongoing, '
+              'or pending status, use it to understand your current progress. '
+              'If your activity has not been recorded, check whether all mission '
+              'requirements have been fulfilled and whether your submission '
+              'was successful.',
         ),
       ],
     ),
@@ -48,13 +137,59 @@ class _HelpPageState extends State<HelpPage> {
       title: 'Observations',
       icon: Icons.camera_alt_outlined,
       questions: [
-        HelpQuestion(
+        FaqItem(
           question: 'How do I submit an observation?',
-          answer: 'Open the observation feature, take or upload a photo, complete the required information, and submit it.',
+          answer:
+              'Open the observation feature and choose the option to create a '
+              'new observation. Take a photo or select one from your device, '
+              'then complete the information requested in the form. Check that '
+              'the photo and details are correct before submitting. If location '
+              'access is requested, allow it when appropriate so the observation '
+              'can include its location. Make sure your internet connection is '
+              'stable while submitting the observation.',
         ),
-        HelpQuestion(
-          question: 'Can I edit my observation?',
-          answer: 'You can manage your submitted observations from your observation history, where editing is available.',
+        FaqItem(
+          question: 'What information should I include in an observation?',
+          answer:
+              'Provide a clear photo of the wildlife you observed and include '
+              'the species name if you know it. Add the observation location '
+              'and any other details requested by the form, such as the date, '
+              'time, or notes about the animal\'s behavior. If you are unsure '
+              'about the species, avoid guessing and provide only the information '
+              'you can confirm. Accurate information helps make observations '
+              'more useful for documentation.',
+        ),
+        FaqItem(
+          question: 'What types of wildlife can I observe?',
+          answer:
+              'You can document wildlife that you encounter in your surroundings, '
+              'depending on the observation categories supported by WildSpot. '
+              'This may include animals such as birds, insects, mammals, reptiles, '
+              'and other wildlife. Always observe animals responsibly. Avoid '
+              'disturbing, touching, feeding, or approaching wild animals too '
+              'closely just to take a photograph. Your safety and the animals\' '
+              'well-being should always come first.',
+        ),
+        FaqItem(
+          question: 'Can I edit or delete my observation?',
+          answer:
+              'Open your observation history and select the observation you '
+              'want to manage. If an edit option is available, use it to update '
+              'the information and save your changes. If a delete option is '
+              'available, review the observation carefully before confirming '
+              'its removal. If you cannot find these options, contact the support '
+              'team and provide the details of the observation you want to change.',
+        ),
+        FaqItem(
+          question: 'Why is my observation not appearing after submission?',
+          answer:
+              'Your observation may take some time to appear if the application '
+              'is still processing the submission or if the observation requires '
+              'review. First, check your internet connection and revisit your '
+              'observation history. Make sure the submission process was completed '
+              'successfully. If the observation is still missing, try reopening '
+              'the application. If the issue continues, contact support and provide '
+              'the approximate submission time and observation details.',
         ),
       ],
     ),
@@ -62,13 +197,45 @@ class _HelpPageState extends State<HelpPage> {
       title: 'Community',
       icon: Icons.people_outline,
       questions: [
-        HelpQuestion(
-          question: 'How do I interact with other users?',
-          answer: 'Visit the Community page to explore posts and interact with other users.',
+        FaqItem(
+          question: 'What is the Community feature?',
+          answer:
+              'The Community feature allows users to connect, share experiences, '
+              'and learn from other wildlife enthusiasts. You can explore content '
+              'shared by other members and take part in interactions supported '
+              'by the application. This feature provides an opportunity to exchange '
+              'knowledge about wildlife and nature. Keep your contributions '
+              'informative, relevant, and respectful of other users.',
         ),
-        HelpQuestion(
-          question: 'How do I create a post?',
-          answer: 'Use the post creation feature in the Community page to share your biodiversity observations.',
+        FaqItem(
+          question: 'How can I interact with other users?',
+          answer:
+              'Open the Community section and browse the content available there. '
+              'Use the interaction options shown on a post or profile, such as '
+              'commenting or other available actions. When sharing opinions or '
+              'information, communicate politely and stay on topic. Avoid sharing '
+              'another person\'s private information without permission and '
+              'respect different perspectives within the community.',
+        ),
+        FaqItem(
+          question: 'How can I report inappropriate content?',
+          answer:
+              'If you find content that appears inappropriate or contains '
+              'misleading wildlife information, record enough details to help '
+              'the support team identify it. Use an in-app report option if one '
+              'is available. Otherwise, contact the support team and explain '
+              'why the content should be reviewed. When sharing corrections, '
+              'use reliable information and communicate respectfully.',
+        ),
+        FaqItem(
+          question: 'How can I keep my Community interactions safe?',
+          answer:
+              'Be careful when interacting with people you do not know. Avoid '
+              'sharing sensitive personal information, passwords, private contact '
+              'details, or your exact location publicly. Do not open suspicious '
+              'links or respond to messages that seem unusual. If another user '
+              'makes you uncomfortable or behaves inappropriately, use the '
+              'available reporting options or contact the support team.',
         ),
       ],
     ),
@@ -76,13 +243,43 @@ class _HelpPageState extends State<HelpPage> {
       title: 'Account & Profile',
       icon: Icons.person_outline,
       questions: [
-        HelpQuestion(
+        FaqItem(
           question: 'How do I update my profile?',
-          answer: 'Open your Profile page to view and update your personal information.',
+          answer:
+              'Open your profile page and select the option to edit your profile. '
+              'You can update the information available for editing, such as '
+              'your name or other profile details. Review your changes and save '
+              'them. If the updated information does not appear immediately, '
+              'reopen your profile and check again.',
         ),
-        HelpQuestion(
-          question: 'How do I change my settings?',
-          answer: 'Open Settings from the top app bar to manage your application preferences.',
+        FaqItem(
+          question: 'How do I change my profile picture?',
+          answer:
+              'Open your profile page and select your current profile picture '
+              'or the available photo option. Choose a new image from your device '
+              'and adjust it if the application provides editing options. '
+              'Confirm your selection and save the changes. Reopen your profile '
+              'to check whether the new picture has been updated successfully.',
+        ),
+        FaqItem(
+          question: 'What should I do if I forget my password?',
+          answer:
+              'If you cannot remember your password, open the sign-in page and '
+              'look for a password recovery or reset option, if available. Follow '
+              'the instructions provided to recover access to your account. '
+              'Make sure you use the email address associated with your WildSpot '
+              'account. If there is no recovery option or you cannot complete '
+              'the process, contact the support team for further assistance.',
+        ),
+        FaqItem(
+          question: 'How do I keep my account secure?',
+          answer:
+              'Use a strong password that is difficult for others to guess and '
+              'avoid reusing the same password across multiple services. Never '
+              'share your password or account credentials with anyone. Be careful '
+              'when accessing your account on shared devices, and sign out when '
+              'you have finished. Do not open suspicious links or provide account '
+              'information through untrusted sources.',
         ),
       ],
     ),
@@ -90,14 +287,57 @@ class _HelpPageState extends State<HelpPage> {
       title: 'Troubleshooting',
       icon: Icons.build_outlined,
       questions: [
-        HelpQuestion(
-          question: 'What should I do if the app is not responding?',
-          answer: 'Try closing and reopening the application. If the issue continues, contact our support team.',
-        ),
-        HelpQuestion(
-          question: 'What if I find a technical issue?',
+        FaqItem(
+          question: 'Why is the app not responding?',
           answer:
-              'Please contact support and describe the issue you encountered.',
+              'First, wait briefly to see whether the application responds. If '
+              'it remains unresponsive, close and reopen the app. Check that your '
+              'device has a stable internet connection and that you are using '
+              'the latest available app version. You can also restart your '
+              'device if the problem continues. If the issue happens repeatedly, '
+              'note what you were doing when it occurred and contact the support team.',
+        ),
+        FaqItem(
+          question: 'Why can I not upload an observation?',
+          answer:
+              'Check your internet connection and make sure the application has '
+              'permission to access your camera and photos. Confirm that the '
+              'selected image can be opened on your device and try uploading it '
+              'again. If the upload still fails, try another internet connection '
+              'and check whether the image meets any requirements shown by the '
+              'application. Record any error message before contacting support.',
+        ),
+        FaqItem(
+          question: 'Why is my badge not appearing after completing a mission?',
+          answer:
+              'A badge may not appear immediately after completing a mission '
+              'because the activity or submission may still need to be processed '
+              'or reviewed. First, check the mission status and confirm that all '
+              'requirements have been fulfilled. You can also close and reopen '
+              'the application to refresh the displayed information. If the badge '
+              'is still missing, contact the support team and provide the mission '
+              'name and relevant completion details.',
+        ),
+        FaqItem(
+          question: 'What should I do if I encounter a bug?',
+          answer:
+              'Try closing and reopening the application, then repeat the action '
+              'that caused the problem. If the issue continues, record what '
+              'happened, which feature you were using, and any error message '
+              'displayed. If possible, note the steps that caused the issue so '
+              'the support team can understand how to reproduce it. Contact '
+              'support and provide those details to help investigate the problem.',
+        ),
+        FaqItem(
+          question: 'Why is the application running slowly?',
+          answer:
+              'The application may run slowly because of an unstable internet '
+              'connection, limited device storage, or too many applications '
+              'running in the background. Check your connection, close unused '
+              'applications, and make sure your device has enough available '
+              'storage. You can also restart the application and check whether '
+              'an update is available. If the performance does not improve, '
+              'contact the support team.',
         ),
       ],
     ),
@@ -109,20 +349,19 @@ class _HelpPageState extends State<HelpPage> {
     super.dispose();
   }
 
-  // SEARCH FUNCTION
-  List<Map<String, dynamic>> get searchResults {
-    final query = searchQuery.toLowerCase();
+  List<FaqSearchResult> get searchResults {
+    final query = _searchQuery.trim().toLowerCase();
 
     if (query.isEmpty) return [];
 
-    List<Map<String, dynamic>> results = [];
+    final results = <FaqSearchResult>[];
 
-    for (var category in categories) {
-      for (var question in category.questions) {
+    for (final category in categories) {
+      for (final question in category.questions) {
         if (question.question.toLowerCase().contains(query) ||
             question.answer.toLowerCase().contains(query) ||
             category.title.toLowerCase().contains(query)) {
-          results.add({'category': category, 'question': question});
+          results.add(FaqSearchResult(category: category.title, faq: question));
         }
       }
     }
@@ -132,456 +371,502 @@ class _HelpPageState extends State<HelpPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final forest = context.wsBrand.forest;
+
     return Scaffold(
-      backgroundColor: backgroundColor,
       appBar: AppBar(
-        title: const Text(
-          'Help Center',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back',
+          onPressed: () => Navigator.pop(context),
         ),
-        backgroundColor: primaryGreen,
-        foregroundColor: Colors.white,
-        elevation: 0,
+        title: const Text('Help Center'),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          const Text(
-            'How can we help you?',
-            style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
-          ),
-
-          const SizedBox(height: 8),
-
-          Text(
-            'Find answers and learn more about using WildSpot.',
-            style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
-          ),
-
-          const SizedBox(height: 20),
-
-          // SEARCH BAR
-          TextField(
-            controller: _searchController,
-            onChanged: (value) {
-              setState(() {
-                searchQuery = value;
-              });
-            },
-            decoration: InputDecoration(
-              hintText: 'Search for help...',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: searchQuery.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: () {
-                        _searchController.clear();
-                        setState(() {
-                          searchQuery = '';
-                        });
-                      },
-                    )
-                  : null,
-              filled: true,
-              fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(vertical: 14),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(15),
-                borderSide: BorderSide.none,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          children: [
+            TextField(
+              controller: _searchController,
+              onChanged: (value) {
+                setState(() {
+                  _searchQuery = value.trim().toLowerCase();
+                });
+              },
+              style: const TextStyle(fontSize: 16),
+              decoration: InputDecoration(
+                hintText: 'Search Help Center...',
+                hintStyle: const TextStyle(fontSize: 16),
+                prefixIcon: const Icon(Icons.search, size: 24),
+                suffixIcon: _searchQuery.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.close),
+                        tooltip: 'Clear search',
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() {
+                            _searchQuery = '';
+                          });
+                        },
+                      )
+                    : null,
+                filled: true,
+                fillColor: colorScheme.surfaceContainerHighest.withAlpha(120),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 16,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: forest, width: 1.5),
+                ),
               ),
             ),
-          ),
+            const SizedBox(height: 24),
 
-          const SizedBox(height: 25),
-
-          // DYNAMIC SEARCH RESULTS
-          if (searchQuery.isNotEmpty) ...[
-            const Text(
-              'Search Results',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-
-            const SizedBox(height: 12),
-
-            if (searchResults.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 25),
-                child: Center(
+            if (_searchQuery.isNotEmpty) ...[
+              Text(
+                'Search Results',
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontSize: 20, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 12),
+              if (searchResults.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 32),
                   child: Column(
                     children: [
-                      Icon(Icons.search_off, size: 45, color: Colors.grey),
-                      SizedBox(height: 10),
-                      Text('No results found.'),
+                      Icon(
+                        Icons.search_off,
+                        size: 44,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'No FAQ found',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Try searching with different keywords.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
                     ],
                   ),
+                )
+              else
+                ...searchResults.map(
+                  (result) =>
+                      _buildSearchResult(context, result, colorScheme, forest),
                 ),
-              )
-            else
-              ...searchResults.map((result) {
-                final question = result['question'] as HelpQuestion;
-                final category = result['category'] as HelpCategory;
+            ] else ...[
+              Text(
+                'Help Categories',
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontSize: 20, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 12),
+              ...categories.map(
+                (category) =>
+                    _buildCategory(context, category, colorScheme, forest),
+              ),
+            ],
 
-                return Card(
-                  color: Colors.white,
-                  elevation: 0,
-                  margin: const EdgeInsets.only(bottom: 10),
-                  child: ListTile(
-                    leading: Icon(Icons.help_outline, color: primaryGreen),
-                    title: Text(
-                      question.question,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text(category.title),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 15),
-                    onTap: () {
-                      openQuestion(category, question);
-                    },
-                  ),
-                );
-              }),
-          ] else ...[
-            // HELP CATEGORIES
-            const Text(
-              'Help Categories',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
+            const SizedBox(height: 16),
 
-            const SizedBox(height: 12),
-
-            ...categories.map((category) {
-              return Card(
-                color: const Color(0xFFEEF3EC),
-                elevation: 0,
-                margin: const EdgeInsets.only(bottom: 10),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 5,
-                  ),
-                  leading: Icon(category.icon, color: primaryGreen),
-                  title: Text(
-                    category.title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  ),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 15),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => HelpCategoryPage(
-                          category: category,
-                          primaryGreen: primaryGreen,
-                          backgroundColor: backgroundColor,
-                          onQuestionTap: (question) {
-                            openQuestion(category, question);
-                          },
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              );
-            }),
-
-            const SizedBox(height: 18),
-
-            // CONTACT SUPPORT
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: const Color(0xFFB5EFC1),
-                borderRadius: BorderRadius.circular(20),
+                color: const Color(0xFFB5EDC0),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.support_agent, size: 32, color: primaryGreen),
-
-                  const SizedBox(height: 12),
-
-                  const Text(
+                  Icon(Icons.support_agent, size: 28, color: forest),
+                  const SizedBox(height: 10),
+                  Text(
                     'Still need help?',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF245438),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontSize: 20,
+                      color: const Color(0xFF245D37),
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-
-                  const SizedBox(height: 8),
-
+                  const SizedBox(height: 6),
                   const Text(
-                    'Can’t find the answer you’re looking for? '
+                    "Can't find the answer you're looking for? "
                     'Get in touch with our support team.',
-                    style: TextStyle(fontSize: 13, color: Color(0xFF315C40)),
+                    style: TextStyle(
+                      fontSize: 15,
+                      height: 1.5,
+                      color: Color(0xFF365C42),
+                    ),
                   ),
-
-                  const SizedBox(height: 16),
-
-                  ElevatedButton.icon(
-                    onPressed: contactSupport,
+                  const SizedBox(height: 14),
+                  FilledButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ContactSupportPage(),
+                        ),
+                      );
+                    },
                     icon: const Icon(Icons.mail_outline, size: 18),
                     label: const Text('Contact Support'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryGreen,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: forest,
                       foregroundColor: Colors.white,
-                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
           ],
-        ],
-      ),
-    );
-  }
-
-  // OPEN FAQ DETAIL
-  void openQuestion(HelpCategory category, HelpQuestion question) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => HelpDetailPage(
-          category: category,
-          question: question,
-          primaryGreen: primaryGreen,
-          backgroundColor: backgroundColor,
         ),
       ),
     );
   }
 
-  // CONTACT SUPPORT
-  void contactSupport() {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Contact Support'),
-          content: const Text(
-            'For assistance, please contact the WildSpot support team.',
+  Widget _buildSearchResult(
+    BuildContext context,
+    FaqSearchResult result,
+    ColorScheme colorScheme,
+    Color forest,
+  ) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest.withAlpha(150),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          collapsedShape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
           ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-              },
-              child: const Text('Close'),
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+          title: Text(
+            result.faq.question,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              result.category,
+              style: TextStyle(
+                fontSize: 14,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          iconColor: forest,
+          collapsedIconColor: colorScheme.onSurfaceVariant,
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                result.faq.answer,
+                style: TextStyle(
+                  fontSize: 15,
+                  height: 1.6,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
             ),
           ],
-        );
-      },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCategory(
+    BuildContext context,
+    HelpCategory category,
+    ColorScheme colorScheme,
+    Color forest,
+  ) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest.withAlpha(150),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        leading: Icon(category.icon, color: forest, size: 24),
+        title: Text(
+          category.title,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => CategoryFaqPage(category: category),
+            ),
+          );
+        },
+      ),
     );
   }
 }
 
-// ==========================================
-// HELP CATEGORY MODEL
-// ==========================================
-
-class HelpCategory {
-  final String title;
-  final IconData icon;
-  final List<HelpQuestion> questions;
-
-  HelpCategory({
-    required this.title,
-    required this.icon,
-    required this.questions,
-  });
-}
-
-// ==========================================
-// HELP QUESTION MODEL
-// ==========================================
-
-class HelpQuestion {
-  final String question;
-  final String answer;
-
-  HelpQuestion({required this.question, required this.answer});
-}
-
-// ==========================================
-// CATEGORY PAGE
-// ==========================================
-
-class HelpCategoryPage extends StatelessWidget {
+class CategoryFaqPage extends StatelessWidget {
   final HelpCategory category;
-  final Color primaryGreen;
-  final Color backgroundColor;
-  final Function(HelpQuestion) onQuestionTap;
 
-  const HelpCategoryPage({
-    super.key,
-    required this.category,
-    required this.primaryGreen,
-    required this.backgroundColor,
-    required this.onQuestionTap,
-  });
+  const CategoryFaqPage({super.key, required this.category});
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final forest = context.wsBrand.forest;
+
     return Scaffold(
-      backgroundColor: backgroundColor,
-      appBar: AppBar(
-        title: Text(category.title),
-        backgroundColor: primaryGreen,
-        foregroundColor: Colors.white,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          const Text(
-            'Frequently Asked Questions',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-          ),
+      appBar: AppBar(title: Text(category.title)),
+      body: SafeArea(
+        child: ListView.separated(
+          padding: const EdgeInsets.all(16),
+          itemCount: category.questions.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 10),
+          itemBuilder: (context, index) {
+            final question = category.questions[index];
 
-          const SizedBox(height: 8),
-
-          Text(
-            'Browse questions related to ${category.title}.',
-            style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
-          ),
-
-          const SizedBox(height: 20),
-
-          ...category.questions.map((question) {
-            return Card(
-              color: Colors.white,
-              elevation: 0,
-              margin: const EdgeInsets.only(bottom: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15),
+            return Container(
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerHighest.withAlpha(120),
+                borderRadius: BorderRadius.circular(8),
               ),
-              child: ListTile(
-                contentPadding: const EdgeInsets.all(12),
-                leading: Icon(Icons.help_outline, color: primaryGreen),
-                title: Text(
-                  question.question,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+              child: Theme(
+                data: Theme.of(context)
+                    .copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  collapsedShape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  tilePadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+                  title: Text(
+                    question.question,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  iconColor: forest,
+                  collapsedIconColor: colorScheme.onSurfaceVariant,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        question.answer,
+                        style: TextStyle(
+                          fontSize: 15,
+                          height: 1.6,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                trailing: const Icon(Icons.arrow_forward_ios, size: 15),
-                onTap: () {
-                  onQuestionTap(question);
-                },
               ),
             );
-          }),
-        ],
+          },
+        ),
       ),
     );
   }
 }
 
-// ==========================================
-// FAQ DETAIL PAGE
-// ==========================================
+class ContactSupportPage extends StatefulWidget {
+  const ContactSupportPage({super.key});
 
-class HelpDetailPage extends StatelessWidget {
-  final HelpCategory category;
-  final HelpQuestion question;
-  final Color primaryGreen;
-  final Color backgroundColor;
+  @override
+  State<ContactSupportPage> createState() => _ContactSupportPageState();
+}
 
-  const HelpDetailPage({
-    super.key,
-    required this.category,
-    required this.question,
-    required this.primaryGreen,
-    required this.backgroundColor,
-  });
+class _ContactSupportPageState extends State<ContactSupportPage> {
+  final TextEditingController _messageController = TextEditingController();
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    super.dispose();
+  }
+
+  void _submitMessage() {
+    final message = _messageController.text.trim();
+
+    if (message.isEmpty) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Your message is ready, but support submission is not connected yet.',
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final forest = context.wsBrand.forest;
+
+    final isMessageEmpty = _messageController.text.trim().isEmpty;
+
     return Scaffold(
-      backgroundColor: backgroundColor,
-      appBar: AppBar(
-        title: const Text('Help Center'),
-        backgroundColor: primaryGreen,
-        foregroundColor: Colors.white,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Row(
-            children: [
-              Icon(category.icon, color: primaryGreen, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                category.title,
-                style: TextStyle(
-                  color: primaryGreen,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 24),
-
-          Text(
-            question.question,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-          ),
-
-          const SizedBox(height: 20),
-
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
+      appBar: AppBar(title: const Text('Contact Support')),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 32, 20, 24),
+          children: [
+            Text(
+              'How can we help you?',
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontSize: 26, fontWeight: FontWeight.w700),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            const SizedBox(height: 12),
+
+            Text(
+              "Tell us about the issue you're experiencing. "
+              'Our support team will assist you.',
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                fontSize: 17,
+                color: colorScheme.onSurfaceVariant,
+                height: 1.5,
+              ),
+            ),
+            const SizedBox(height: 56),
+
+            Row(
               children: [
                 Text(
-                  'Answer',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: primaryGreen,
-                  ),
+                  'Describe Your Issue',
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontSize: 17, fontWeight: FontWeight.w500),
                 ),
-
-                const SizedBox(height: 12),
-
-                Text(
-                  question.answer,
+                const SizedBox(width: 6),
+                const Text(
+                  '*',
                   style: TextStyle(
-                    fontSize: 15,
-                    height: 1.7,
-                    color: Colors.grey.shade800,
+                    color: Colors.red,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
             ),
-          ),
+            const SizedBox(height: 16),
 
-          const SizedBox(height: 25),
-
-          OutlinedButton.icon(
-            onPressed: () {
-              Navigator.pop(context);
-            },
-            icon: const Icon(Icons.arrow_back),
-            label: const Text('Back to Questions'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: primaryGreen,
-              side: BorderSide(color: primaryGreen),
-              padding: const EdgeInsets.symmetric(vertical: 14),
+            SizedBox(
+              height: 330,
+              child: TextField(
+                controller: _messageController,
+                minLines: null,
+                maxLines: null,
+                expands: true,
+                maxLength: 500,
+                textAlignVertical: TextAlignVertical.top,
+                textCapitalization: TextCapitalization.sentences,
+                style: const TextStyle(fontSize: 16),
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText:
+                      'Write your complaint or describe the issue here...',
+                  hintStyle: TextStyle(
+                    fontSize: 16,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  alignLabelWithHint: true,
+                  contentPadding: const EdgeInsets.all(16),
+                  counterStyle: TextStyle(
+                    fontSize: 14,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: colorScheme.outline),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: colorScheme.outline),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: forest, width: 1.5),
+                  ),
+                ),
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: 36),
+
+            SizedBox(
+              width: double.infinity,
+              height: 64,
+              child: FilledButton(
+                onPressed: isMessageEmpty ? null : _submitMessage,
+                style: FilledButton.styleFrom(
+                  backgroundColor: forest,
+                  disabledBackgroundColor: const Color(0xFFB7CCBC),
+                  foregroundColor: Colors.white,
+                  disabledForegroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(40),
+                  ),
+                ),
+                child: const Text(
+                  'Submit',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+            const SizedBox(height: 36),
+
+            Text(
+              'Our support team will get back to you via email.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                fontSize: 16,
+                color: colorScheme.onSurfaceVariant,
+                height: 1.6,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
