@@ -7,6 +7,7 @@ import '../components/verified_name.dart';
 import '../core/app_theme.dart';
 import '../core/user_scope.dart';
 import 'edit_profile_page.dart';
+import 'my_journal_page.dart';
 import 'settings_page.dart';
 
 // ═══════════════════════════════════════════════════════════════════
@@ -290,8 +291,11 @@ class _ProfilePageState extends State<ProfilePage>
                 child: _SectionHeader(
                   icon: Icons.menu_book_rounded,
                   title: 'Journal',
-                  // TODO: buka halaman penuh Journal
-                  onViewMore: () {},
+                  onViewMore: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const MyJournalPage(),
+                    ),
+                  ),
                 ),
               ),
             ),
