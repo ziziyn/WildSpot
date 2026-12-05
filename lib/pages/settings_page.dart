@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_theme.dart';
+import 'settings/account_settings_page.dart';
+import 'settings/location_settings_page.dart';
+import 'settings/notification_settings_page.dart';
+import 'settings/privacy_settings_page.dart';
 
 // ─────────────────────────────────────────────
 //  Data menu — semua teks ada di satu tempat
@@ -68,6 +72,10 @@ class SettingsPage extends StatelessWidget {
   // TODO: ganti dengan navigasi ke halaman masing-masing.
   static void _noop() {}
 
+  static void _open(BuildContext context, Widget page) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  }
+
   Future<void> _confirmLogOut(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -105,45 +113,45 @@ class SettingsPage extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
 
     final groups = <_SettingsGroup>[
-      const _SettingsGroup(
+      _SettingsGroup(
         title: 'Personal Information',
         items: [
           _SettingsItem(
             icon: Icons.person_outline,
             title: 'Account Details',
             subtitle: 'Manage your profile and linked accounts',
-            onTap: _noop,
+            onTap: () => _open(context, const AccountSettingsPage()),
           ),
           _SettingsItem(
             icon: Icons.shield_outlined,
             title: 'Privacy & Security',
             subtitle: 'Control who sees your observations',
-            onTap: _noop,
+            onTap: () => _open(context, const PrivacySettingsPage()),
           ),
         ],
       ),
-      const _SettingsGroup(
+      _SettingsGroup(
         title: 'App Preferences',
         items: [
           _SettingsItem(
             icon: Icons.location_on_outlined,
             title: 'Location Permissions',
             subtitle: 'Always active for accurate logging',
-            onTap: _noop,
+            onTap: () => _open(context, const LocationSettingsPage()),
           ),
           _SettingsItem(
             icon: Icons.notifications_none_outlined,
             title: 'Push Notifications',
             subtitle: 'Alerts for nearby species and missions',
-            onTap: _noop,
+            onTap: () => _open(context, const NotificationSettingsPage()),
           ),
-          _SettingsItem(
+          const _SettingsItem(
             icon: Icons.palette_outlined,
             title: 'App Appearance',
             subtitle: 'Light Mode (Active)',
             onTap: _noop,
           ),
-          _SettingsItem(
+          const _SettingsItem(
             icon: Icons.smartphone_outlined,
             title: 'System & Storage',
             subtitle: 'Offline maps and cache management',

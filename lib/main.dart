@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:wild_spot/pages/login_page.dart';
 
 import 'core/app_theme.dart';
+import 'core/settings_scope.dart';
 import 'core/user_scope.dart';
 import 'layouts/main_layout.dart';
 import 'pages/community_page.dart';
@@ -34,23 +35,30 @@ class _WildspotAppState extends State<WildspotApp> {
   // Satu sumber data user untuk seluruh app (avatar, nama, status verified).
   final _user = UserController();
 
+  // Pengaturan aplikasi (privacy, location, notifications), disimpan lokal.
+  final _settings = SettingsController()..load();
+
   @override
   void dispose() {
     _user.dispose();
+    _settings.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    // UserScope di atas MaterialApp supaya semua route ikut terjangkau.
+    // UserScope & SettingsScope di atas MaterialApp supaya semua route ikut terjangkau.
     return UserScope(
       controller: _user,
-      child: MaterialApp(
-        title: 'WildSpot',
-        debugShowCheckedModeBanner: false,
-        theme: buildWsTheme(),
-        // Aplikasi dimulai dari halaman Welcome/Login
-        home: const LoginScreen(),
+      child: SettingsScope(
+        controller: _settings,
+        child: MaterialApp(
+          title: 'WildSpot',
+          debugShowCheckedModeBanner: false,
+          theme: buildWsTheme(),
+          // Aplikasi dimulai dari halaman Welcome/Login
+          home: const LoginScreen(),
+        ),
       ),
     );
   }
