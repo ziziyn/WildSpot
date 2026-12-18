@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 
 import '../core/app_theme.dart';
 
@@ -39,6 +42,12 @@ class _HelpPageState extends State<HelpPage> {
   final TextEditingController _searchController = TextEditingController();
 
   String _searchQuery = '';
+
+  static const List<String> _popularQuestionTitles = [
+    'How do I submit an observation?',
+    'How do I earn badges?',
+    'What should I do if I forget my password?',
+  ];
 
   final List<HelpCategory> categories = const [
     HelpCategory(
@@ -349,6 +358,22 @@ class _HelpPageState extends State<HelpPage> {
     super.dispose();
   }
 
+  List<({HelpCategory category, FaqItem faq})> get popularQuestions {
+    final results = <({HelpCategory category, FaqItem faq})>[];
+
+    for (final title in _popularQuestionTitles) {
+      for (final category in categories) {
+        for (final faq in category.questions) {
+          if (faq.question == title) {
+            results.add((category: category, faq: faq));
+          }
+        }
+      }
+    }
+
+    return results;
+  }
+
   List<FaqSearchResult> get searchResults {
     final query = _searchQuery.trim().toLowerCase();
 
@@ -471,6 +496,22 @@ class _HelpPageState extends State<HelpPage> {
                 ),
             ] else ...[
               Text(
+                'Popular Questions',
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontSize: 20, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 12),
+              ...popularQuestions.map(
+                (item) => _buildPopularQuestion(
+                  context,
+                  item.category,
+                  item.faq,
+                  colorScheme,
+                  forest,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
                 'Help Categories',
                 style: Theme.of(context).textTheme.titleLarge
                     ?.copyWith(fontSize: 20, fontWeight: FontWeight.w700),
@@ -524,7 +565,7 @@ class _HelpPageState extends State<HelpPage> {
                       );
                     },
                     icon: const Icon(Icons.mail_outline, size: 18),
-                    label: const Text('Contact Support'),
+                    label: const Text('Contact Us'),
                     style: FilledButton.styleFrom(
                       backgroundColor: forest,
                       foregroundColor: Colors.white,
@@ -546,6 +587,44 @@ class _HelpPageState extends State<HelpPage> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildPopularQuestion(
+    BuildContext context,
+    HelpCategory category,
+    FaqItem faq,
+    ColorScheme colorScheme,
+    Color forest,
+  ) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest.withAlpha(150),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        leading: Icon(
+          Icons.local_fire_department_outlined,
+          color: forest,
+          size: 24,
+        ),
+        title: Text(
+          faq.question,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => FaqDetailPage(category: category, faq: faq),
+            ),
+          );
+        },
       ),
     );
   }
@@ -647,7 +726,6 @@ class CategoryFaqPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final forest = context.wsBrand.forest;
 
     return Scaffold(
       appBar: AppBar(title: Text(category.title)),
@@ -664,47 +742,226 @@ class CategoryFaqPage extends StatelessWidget {
                 color: colorScheme.surfaceContainerHighest.withAlpha(120),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Theme(
-                data: Theme.of(context)
-                    .copyWith(dividerColor: Colors.transparent),
-                child: ExpansionTile(
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
+                title: Text(
+                  question.question,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          FaqDetailPage(category: category, faq: question),
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class FaqDetailPage extends StatefulWidget {
+  final HelpCategory category;
+  final FaqItem faq;
+
+  const FaqDetailPage({super.key, required this.category, required this.faq});
+
+  @override
+  State<FaqDetailPage> createState() => _FaqDetailPageState();
+}
+
+class _FaqDetailPageState extends State<FaqDetailPage> {
+  /// null = belum memilih, true = Yes, false = No.
+  bool? _isHelpful;
+
+  List<FaqItem> get _relatedQuestions => widget.category.questions
+      .where((item) => item.question != widget.faq.question)
+      .take(3)
+      .toList();
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final forest = context.wsBrand.forest;
+    final related = _relatedQuestions;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.category.title)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          children: [
+            Text(
+              widget.faq.question,
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontSize: 20, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              widget.faq.answer,
+              style: TextStyle(
+                fontSize: 15,
+                height: 1.6,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Divider(height: 1),
+            const SizedBox(height: 20),
+
+            Text(
+              'Was this answer helpful?',
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontSize: 17, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 10,
+              children: [
+                ChoiceChip(
+                  avatar: const Icon(Icons.thumb_up_outlined, size: 18),
+                  label: const Text('Yes'),
+                  selected: _isHelpful == true,
+                  showCheckmark: false,
+                  selectedColor: forest.withAlpha(40),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  collapsedShape: RoundedRectangleBorder(
+                  onSelected: (_) => setState(() => _isHelpful = true),
+                ),
+                ChoiceChip(
+                  avatar: const Icon(Icons.thumb_down_outlined, size: 18),
+                  label: const Text('No'),
+                  selected: _isHelpful == false,
+                  showCheckmark: false,
+                  selectedColor: forest.withAlpha(40),
+                  shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  tilePadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 4,
-                  ),
-                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
-                  title: Text(
-                    question.question,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  iconColor: forest,
-                  collapsedIconColor: colorScheme.onSurfaceVariant,
+                  onSelected: (_) => setState(() => _isHelpful = false),
+                ),
+              ],
+            ),
+
+            if (_isHelpful == true) ...[
+              const SizedBox(height: 12),
+              Text(
+                'Thanks for your feedback.',
+                style: TextStyle(
+                  fontSize: 15,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+
+            if (_isHelpful == false) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainerHighest.withAlpha(120),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        question.answer,
-                        style: TextStyle(
-                          fontSize: 15,
-                          height: 1.6,
-                          color: colorScheme.onSurfaceVariant,
+                    Text(
+                      "Sorry this didn't help. Tell us what is missing and "
+                      'our support team will assist you.',
+                      style: TextStyle(
+                        fontSize: 15,
+                        height: 1.5,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ContactSupportPage(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.mail_outline, size: 18),
+                      label: const Text('Contact Us'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: forest,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-            );
-          },
+            ],
+
+            if (related.isNotEmpty) ...[
+              const SizedBox(height: 28),
+              Text(
+                'Related Questions',
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontSize: 20, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 12),
+              ...related.map(
+                (item) => Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surfaceContainerHighest.withAlpha(120),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 4,
+                    ),
+                    title: Text(
+                      item.question,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    onTap: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => FaqDetailPage(
+                            category: widget.category,
+                            faq: item,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
@@ -719,18 +976,107 @@ class ContactSupportPage extends StatefulWidget {
 }
 
 class _ContactSupportPageState extends State<ContactSupportPage> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
   final TextEditingController _messageController = TextEditingController();
+
+  // Menyimpan file yang dipilih, baik gambar maupun PDF.
+  PlatformFile? _attachment;
+  Uint8List? _attachmentBytes;
+  int? _attachmentSize;
+
+  /// Error baru boleh tampil setelah user menekan Submit.
+  bool _hasSubmitted = false;
 
   @override
   void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
     _messageController.dispose();
     super.dispose();
   }
 
-  void _submitMessage() {
-    final message = _messageController.text.trim();
+  String? _validateName(String? value) {
+    if ((value ?? '').trim().isEmpty) return 'Name is required';
+    return null;
+  }
 
-    if (message.isEmpty) return;
+  String? _validateEmail(String? value) {
+    final email = (value ?? '').trim();
+
+    if (email.isEmpty) return 'Email is required';
+
+    final isValid = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
+    if (!isValid) return 'Enter a valid email address';
+
+    return null;
+  }
+
+  String? _validateMessage(String? value) {
+    final message = (value ?? '').trim();
+
+    if (message.isEmpty) return 'Description is required';
+    if (message.length < 10) {
+      return 'Description must be at least 10 characters';
+    }
+
+    return null;
+  }
+
+  // Memilih satu file PDF, JPG, JPEG, atau PNG.
+  Future<void> _pickAttachment() async {
+    try {
+      final file = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
+      );
+
+      if (file == null) return;
+
+      final extension = file.extension?.toLowerCase();
+      final isImage = ['jpg', 'jpeg', 'png'].contains(extension);
+
+      // Bytes hanya dibaca untuk gambar yang perlu ditampilkan sebagai preview.
+      final Uint8List? bytes = isImage ? await file.readAsBytes() : null;
+
+      // Pada file_picker v13, ukuran file dibaca melalui length().
+      final int? size = file.lengthSync() ?? await file.length();
+
+      if (!mounted) return;
+
+      setState(() {
+        _attachment = file;
+        _attachmentBytes = bytes;
+        _attachmentSize = size;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not select file. Please try again.'),
+        ),
+      );
+    }
+  }
+
+  // Menghapus file yang sudah dipilih.
+  void _removeAttachment() {
+    setState(() {
+      _attachment = null;
+      _attachmentBytes = null;
+      _attachmentSize = null;
+    });
+  }
+
+  void _submitMessage() {
+    FocusScope.of(context).unfocus();
+
+    // Setelah Submit pertama, validasi berjalan live.
+    setState(() => _hasSubmitted = true);
+
+    if (!_formKey.currentState!.validate()) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -741,131 +1087,287 @@ class _ContactSupportPageState extends State<ContactSupportPage> {
     );
   }
 
+  InputDecoration _decoration(
+    BuildContext context, {
+    required String label,
+    required String hint,
+    String? helper,
+    Widget? prefixIcon,
+    bool alignLabelWithHint = false,
+  }) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final forest = context.wsBrand.forest;
+
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: color, width: width),
+        );
+
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      helperText: helper,
+      helperMaxLines: 2,
+      errorMaxLines: 2,
+      prefixIcon: prefixIcon,
+      alignLabelWithHint: alignLabelWithHint,
+      floatingLabelStyle: WidgetStateTextStyle.resolveWith((states) {
+        if (states.contains(WidgetState.error)) {
+          return TextStyle(color: colorScheme.error);
+        }
+        return TextStyle(color: forest);
+      }),
+      contentPadding: const EdgeInsets.all(16),
+      helperStyle: TextStyle(fontSize: 14, color: colorScheme.onSurfaceVariant),
+      errorStyle: TextStyle(fontSize: 14, color: colorScheme.error),
+      counterStyle: TextStyle(
+        fontSize: 14,
+        color: colorScheme.onSurfaceVariant,
+      ),
+      border: border(colorScheme.outline),
+      enabledBorder: border(colorScheme.outline),
+      focusedBorder: border(forest, 2),
+      errorBorder: border(colorScheme.error),
+      focusedErrorBorder: border(colorScheme.error, 2),
+    );
+  }
+
+  // Tampilan attachment menyesuaikan jenis file.
+  Widget _buildAttachmentSection(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final forest = context.wsBrand.forest;
+
+    final file = _attachment;
+    final extension = file?.extension?.toLowerCase();
+
+    final isImage = ['jpg', 'jpeg', 'png'].contains(extension);
+    final isPdf = extension == 'pdf';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Attachments (optional)',
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 8),
+
+        if (file == null)
+          SizedBox(
+            width: double.infinity,
+            height: 56,
+            child: OutlinedButton.icon(
+              onPressed: _pickAttachment,
+              icon: const Icon(Icons.attach_file),
+              label: const Text('Add attachment'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: forest,
+                side: BorderSide(color: colorScheme.outline),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
+          )
+        else
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              border: Border.all(color: colorScheme.outline),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              children: [
+                // Preview gambar.
+                if (isImage && _attachmentBytes != null)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.memory(
+                      _attachmentBytes!,
+                      width: 56,
+                      height: 56,
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                else
+                  // Ikon PDF atau dokumen.
+                  Container(
+                    width: 56,
+                    height: 56,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      isPdf
+                          ? Icons.picture_as_pdf_outlined
+                          : Icons.insert_drive_file_outlined,
+                      size: 32,
+                      color: isPdf ? Colors.red : forest,
+                    ),
+                  ),
+
+                const SizedBox(width: 12),
+
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        file.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _attachmentSize != null
+                            ? '${(_attachmentSize! / 1024).toStringAsFixed(1)} KB'
+                            : 'File size unavailable',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                IconButton(
+                  tooltip: 'Remove attachment',
+                  onPressed: _removeAttachment,
+                  icon: const Icon(Icons.close),
+                ),
+              ],
+            ),
+          ),
+
+        const SizedBox(height: 8),
+
+        Text(
+          'Supported formats: PDF, JPG, JPEG, PNG.',
+          style: TextStyle(fontSize: 14, color: colorScheme.onSurfaceVariant),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final forest = context.wsBrand.forest;
 
-    final isMessageEmpty = _messageController.text.trim().isEmpty;
-
     return Scaffold(
-      appBar: AppBar(title: const Text('Contact Support')),
+      appBar: AppBar(title: const Text('Contact Us')),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 32, 20, 24),
-          children: [
-            Text(
-              'How can we help you?',
-              style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontSize: 26, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 12),
-
-            Text(
-              "Tell us about the issue you're experiencing. "
-              'Our support team will assist you.',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                fontSize: 17,
-                color: colorScheme.onSurfaceVariant,
-                height: 1.5,
+        child: Form(
+          key: _formKey,
+          autovalidateMode: _hasSubmitted
+              ? AutovalidateMode.always
+              : AutovalidateMode.disabled,
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              Text(
+                'How can we help you?',
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontSize: 24, fontWeight: FontWeight.w700),
               ),
-            ),
-            const SizedBox(height: 56),
+              const SizedBox(height: 16),
 
-            Row(
-              children: [
-                Text(
-                  'Describe Your Issue',
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontSize: 17, fontWeight: FontWeight.w500),
+              Text(
+                "Tell us about the issue you're experiencing. "
+                'Our support team will assist you.',
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  fontSize: 16,
+                  color: colorScheme.onSurfaceVariant,
+                  height: 1.5,
                 ),
-                const SizedBox(width: 6),
-                const Text(
-                  '*',
-                  style: TextStyle(
-                    color: Colors.red,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
+              ),
+              const SizedBox(height: 32),
 
-            SizedBox(
-              height: 330,
-              child: TextField(
-                controller: _messageController,
-                minLines: null,
-                maxLines: null,
-                expands: true,
-                maxLength: 500,
-                textAlignVertical: TextAlignVertical.top,
-                textCapitalization: TextCapitalization.sentences,
+              TextFormField(
+                controller: _nameController,
+                textInputAction: TextInputAction.next,
+                textCapitalization: TextCapitalization.words,
                 style: const TextStyle(fontSize: 16),
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  hintText:
-                      'Write your complaint or describe the issue here...',
-                  hintStyle: TextStyle(
-                    fontSize: 16,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  alignLabelWithHint: true,
-                  contentPadding: const EdgeInsets.all(16),
-                  counterStyle: TextStyle(
-                    fontSize: 14,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide(color: colorScheme.outline),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide(color: colorScheme.outline),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide(color: forest, width: 1.5),
-                  ),
+                validator: _validateName,
+                decoration: _decoration(
+                  context,
+                  label: 'Name',
+                  hint: 'Enter name',
+                  prefixIcon: const Icon(Icons.person_outline),
                 ),
               ),
-            ),
-            const SizedBox(height: 36),
+              const SizedBox(height: 24),
 
-            SizedBox(
-              width: double.infinity,
-              height: 64,
-              child: FilledButton(
-                onPressed: isMessageEmpty ? null : _submitMessage,
-                style: FilledButton.styleFrom(
-                  backgroundColor: forest,
-                  disabledBackgroundColor: const Color(0xFFB7CCBC),
-                  foregroundColor: Colors.white,
-                  disabledForegroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(40),
+              TextFormField(
+                controller: _emailController,
+                textInputAction: TextInputAction.next,
+                keyboardType: TextInputType.emailAddress,
+                style: const TextStyle(fontSize: 16),
+                validator: _validateEmail,
+                decoration: _decoration(
+                  context,
+                  label: 'Email',
+                  hint: 'Enter email address',
+                  helper: 'Our team will reply to this email.',
+                  prefixIcon: const Icon(Icons.mail_outline),
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              SizedBox(
+                height: 224,
+                child: TextFormField(
+                  controller: _messageController,
+                  minLines: null,
+                  maxLines: null,
+                  expands: true,
+                  maxLength: 500,
+                  textAlignVertical: TextAlignVertical.top,
+                  textCapitalization: TextCapitalization.sentences,
+                  style: const TextStyle(fontSize: 16),
+                  validator: _validateMessage,
+                  decoration: _decoration(
+                    context,
+                    label: 'Describe issue',
+                    hint: 'Describe the issue',
+                    alignLabelWithHint: true,
                   ),
                 ),
-                child: const Text(
-                  'Submit',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 24),
+
+              _buildAttachmentSection(context),
+              const SizedBox(height: 32),
+
+              SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: FilledButton(
+                  onPressed: _submitMessage,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: forest,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  child: const Text(
+                    'Submit',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 36),
-
-            Text(
-              'Our support team will get back to you via email.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                fontSize: 16,
-                color: colorScheme.onSurfaceVariant,
-                height: 1.6,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
