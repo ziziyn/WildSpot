@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:wild_spot/pages/privacy_policy_page.dart';
+import 'package:wild_spot/pages/terms_of_service.dart';
 
 import '../core/app_theme.dart';
 import 'settings/account_settings_page.dart';
@@ -173,7 +174,7 @@ class SettingsPage extends StatelessWidget {
             icon: Icons.description_outlined,
             title: 'Terms of Service',
             subtitle: 'Rules for using WildSpot',
-            onTap: _noop,
+            onTap: () => _open(context, const TermsOfServicePage()),
           ),
         ],
       ),
