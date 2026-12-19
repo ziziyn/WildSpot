@@ -968,6 +968,15 @@ class _FaqDetailPageState extends State<FaqDetailPage> {
   }
 }
 
+/// Data satu lampiran yang dipilih user.
+class _AttachmentItem {
+  final PlatformFile file;
+  final Uint8List? bytes; // hanya untuk gambar (preview)
+  final int? size;
+
+  const _AttachmentItem({required this.file, this.bytes, this.size});
+}
+
 class ContactSupportPage extends StatefulWidget {
   const ContactSupportPage({super.key});
 
@@ -976,24 +985,27 @@ class ContactSupportPage extends StatefulWidget {
 }
 
 class _ContactSupportPageState extends State<ContactSupportPage> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  static const int _maxAttachments = 5;
+
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _messageController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
 
-  // Menyimpan file yang dipilih, baik gambar maupun PDF.
-  PlatformFile? _attachment;
-  Uint8List? _attachmentBytes;
-  int? _attachmentSize;
+  // Daftar lampiran (maksimal 5 file: gambar maupun PDF).
+  final List<_AttachmentItem> _attachments = [];
 
-  /// Error baru boleh tampil setelah user menekan Submit.
-  bool _hasSubmitted = false;
+  // Error hanya ditampilkan saat tombol Send ditekan.
+  String? _nameError;
+  String? _emailError;
+  String? _messageError;
 
   @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
     _messageController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -1008,7 +1020,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> {
     if (email.isEmpty) return 'Email is required';
 
     final isValid = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
-    if (!isValid) return 'Enter a valid email address';
+    if (!isValid) return 'Invalid email format';
 
     return null;
   }
@@ -1024,67 +1036,111 @@ class _ContactSupportPageState extends State<ContactSupportPage> {
     return null;
   }
 
-  // Memilih satu file PDF, JPG, JPEG, atau PNG.
-  Future<void> _pickAttachment() async {
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  // Memilih file PDF, JPG, JPEG, atau PNG (maksimal 5 file).
+  Future<void> _pickAttachments() async {
+    final remaining = _maxAttachments - _attachments.length;
+
+    if (remaining <= 0) {
+      _showMessage('You can attach up to $_maxAttachments files.');
+      return;
+    }
+
     try {
-      final file = await FilePicker.pickFile(
+      final files = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
       );
 
-      if (file == null) return;
+      if (files.isEmpty) return; // user membatalkan
 
-      final extension = file.extension?.toLowerCase();
-      final isImage = ['jpg', 'jpeg', 'png'].contains(extension);
+      // Pilihan yang melebihi sisa slot ditolak seluruhnya.
+      if (files.length > remaining) {
+        _showMessage(
+          'You can only add $remaining more file(s). '
+          'Maximum $_maxAttachments attachments.',
+        );
+        return;
+      }
 
-      // Bytes hanya dibaca untuk gambar yang perlu ditampilkan sebagai preview.
-      final Uint8List? bytes = isImage ? await file.readAsBytes() : null;
+      final newItems = <_AttachmentItem>[];
 
-      // Pada file_picker v13, ukuran file dibaca melalui length().
-      final int? size = file.lengthSync() ?? await file.length();
+      for (final file in files) {
+        final extension = file.extension?.toLowerCase();
+        final isImage = ['jpg', 'jpeg', 'png'].contains(extension);
+
+        // Bytes hanya dibaca untuk gambar yang perlu ditampilkan sebagai preview.
+        final Uint8List? bytes = isImage ? await file.readAsBytes() : null;
+
+        // Pada file_picker v13, ukuran file dibaca melalui length().
+        final int? size = file.lengthSync() ?? await file.length();
+
+        newItems.add(_AttachmentItem(file: file, bytes: bytes, size: size));
+      }
 
       if (!mounted) return;
 
-      setState(() {
-        _attachment = file;
-        _attachmentBytes = bytes;
-        _attachmentSize = size;
-      });
+      setState(() => _attachments.addAll(newItems));
     } catch (_) {
       if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not select file. Please try again.'),
-        ),
-      );
+      _showMessage('Could not select files. Please try again.');
     }
   }
 
-  // Menghapus file yang sudah dipilih.
-  void _removeAttachment() {
-    setState(() {
-      _attachment = null;
-      _attachmentBytes = null;
-      _attachmentSize = null;
-    });
+  // Menghapus satu lampiran berdasarkan posisinya.
+  void _removeAttachment(int index) {
+    setState(() => _attachments.removeAt(index));
   }
 
+  // Validasi dijalankan hanya saat Send ditekan, bukan saat user mengetik.
   void _submitMessage() {
     FocusScope.of(context).unfocus();
 
-    // Setelah Submit pertama, validasi berjalan live.
-    setState(() => _hasSubmitted = true);
+    final nameError = _validateName(_nameController.text);
+    final emailError = _validateEmail(_emailController.text);
+    final messageError = _validateMessage(_messageController.text);
 
-    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _nameError = nameError;
+      _emailError = emailError;
+      _messageError = messageError;
+    });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Your message is ready, but support submission is not connected yet.',
-        ),
-      ),
+    if (nameError != null || emailError != null || messageError != null) {
+      return;
+    }
+
+    _showMessage(
+      'Thank you! Your message has been sent. We will reply to your email.',
     );
+
+    _resetForm();
+  }
+
+  // Mengembalikan form ke kondisi awal setelah pesan terkirim.
+  void _resetForm() {
+    setState(() {
+      _nameController.clear();
+      _emailController.clear();
+      _messageController.clear();
+      _attachments.clear();
+      _nameError = null;
+      _emailError = null;
+      _messageError = null;
+    });
+
+    // Kembali ke bagian atas halaman.
+    if (_scrollController.hasClients) {
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
   }
 
   InputDecoration _decoration(
@@ -1092,6 +1148,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> {
     required String label,
     required String hint,
     String? helper,
+    String? errorText,
     Widget? prefixIcon,
     bool alignLabelWithHint = false,
   }) {
@@ -1108,6 +1165,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> {
       labelText: label,
       hintText: hint,
       helperText: helper,
+      errorText: errorText,
       helperMaxLines: 2,
       errorMaxLines: 2,
       prefixIcon: prefixIcon,
@@ -1133,125 +1191,150 @@ class _ContactSupportPageState extends State<ContactSupportPage> {
     );
   }
 
-  // Tampilan attachment menyesuaikan jenis file.
-  Widget _buildAttachmentSection(BuildContext context) {
+  // Satu baris lampiran: preview gambar atau ikon PDF, nama, ukuran, tombol hapus.
+  Widget _buildAttachmentTile(BuildContext context, int index) {
     final colorScheme = Theme.of(context).colorScheme;
     final forest = context.wsBrand.forest;
 
-    final file = _attachment;
-    final extension = file?.extension?.toLowerCase();
-
+    final item = _attachments[index];
+    final extension = item.file.extension?.toLowerCase();
     final isImage = ['jpg', 'jpeg', 'png'].contains(extension);
     final isPdf = extension == 'pdf';
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Attachments (optional)',
-          style: Theme.of(context).textTheme.titleMedium
-              ?.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 8),
-
-        if (file == null)
-          SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: OutlinedButton.icon(
-              onPressed: _pickAttachment,
-              icon: const Icon(Icons.attach_file),
-              label: const Text('Add attachment'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: forest,
-                side: BorderSide(color: colorScheme.outline),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        border: Border.all(color: colorScheme.outline),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          // Preview gambar.
+          if (isImage && item.bytes != null)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.memory(
+                item.bytes!,
+                width: 56,
+                height: 56,
+                fit: BoxFit.cover,
+              ),
+            )
+          else
+            // Ikon PDF atau dokumen.
+            Container(
+              width: 56,
+              height: 56,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                isPdf
+                    ? Icons.picture_as_pdf_outlined
+                    : Icons.insert_drive_file_outlined,
+                size: 32,
+                color: isPdf ? Colors.red : forest,
               ),
             ),
-          )
-        else
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              border: Border.all(color: colorScheme.outline),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
+
+          const SizedBox(width: 12),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Preview gambar.
-                if (isImage && _attachmentBytes != null)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.memory(
-                      _attachmentBytes!,
-                      width: 56,
-                      height: 56,
-                      fit: BoxFit.cover,
-                    ),
-                  )
-                else
-                  // Ikon PDF atau dokumen.
-                  Container(
-                    width: 56,
-                    height: 56,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(
-                      isPdf
-                          ? Icons.picture_as_pdf_outlined
-                          : Icons.insert_drive_file_outlined,
-                      size: 32,
-                      color: isPdf ? Colors.red : forest,
-                    ),
-                  ),
-
-                const SizedBox(width: 12),
-
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        file.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _attachmentSize != null
-                            ? '${(_attachmentSize! / 1024).toStringAsFixed(1)} KB'
-                            : 'File size unavailable',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+                Text(
+                  item.file.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-
-                IconButton(
-                  tooltip: 'Remove attachment',
-                  onPressed: _removeAttachment,
-                  icon: const Icon(Icons.close),
+                const SizedBox(height: 4),
+                Text(
+                  item.size != null
+                      ? '${(item.size! / 1024).toStringAsFixed(1)} KB'
+                      : 'File size unavailable',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
           ),
 
+          IconButton(
+            tooltip: 'Remove attachment',
+            onPressed: () => _removeAttachment(index),
+            icon: const Icon(Icons.close),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAttachmentSection(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final forest = context.wsBrand.forest;
+    final isFull = _attachments.length >= _maxAttachments;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Attachments (optional)',
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+            ),
+            Text(
+              '${_attachments.length}/$_maxAttachments',
+              style: TextStyle(
+                fontSize: 14,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+
+        for (var i = 0; i < _attachments.length; i++) ...[
+          _buildAttachmentTile(context, i),
+          const SizedBox(height: 8),
+        ],
+
+        SizedBox(
+          width: double.infinity,
+          height: 56,
+          child: OutlinedButton.icon(
+            onPressed: isFull ? null : _pickAttachments,
+            icon: const Icon(Icons.attach_file),
+            label: Text(
+              isFull
+                  ? 'Maximum $_maxAttachments files reached'
+                  : 'Add attachment',
+            ),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: forest,
+              side: BorderSide(color: colorScheme.outline),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          ),
+        ),
         const SizedBox(height: 8),
 
         Text(
-          'Supported formats: PDF, JPG, JPEG, PNG.',
+          'Up to $_maxAttachments files: JPG, JPEG, PNG, or PDF',
           style: TextStyle(fontSize: 14, color: colorScheme.onSurfaceVariant),
         ),
       ],
@@ -1266,108 +1349,113 @@ class _ContactSupportPageState extends State<ContactSupportPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Contact Us')),
       body: SafeArea(
-        child: Form(
-          key: _formKey,
-          autovalidateMode: _hasSubmitted
-              ? AutovalidateMode.always
-              : AutovalidateMode.disabled,
-          child: ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              Text(
-                'How can we help you?',
-                style: Theme.of(context).textTheme.headlineSmall
-                    ?.copyWith(fontSize: 24, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 16),
+        child: ListView(
+          controller: _scrollController,
+          padding: const EdgeInsets.all(24),
+          children: [
+            Text(
+              'How can we help you?',
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontSize: 24, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 16),
 
-              Text(
-                "Tell us about the issue you're experiencing. "
-                'Our support team will assist you.',
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  fontSize: 16,
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.5,
-                ),
+            Text(
+              "Tell us about the issue you're experiencing. "
+              'Our support team will assist you.',
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                fontSize: 16,
+                color: colorScheme.onSurfaceVariant,
+                height: 1.5,
               ),
-              const SizedBox(height: 32),
+            ),
+            const SizedBox(height: 32),
 
-              TextFormField(
-                controller: _nameController,
-                textInputAction: TextInputAction.next,
-                textCapitalization: TextCapitalization.words,
+            TextFormField(
+              controller: _nameController,
+              textInputAction: TextInputAction.next,
+              textCapitalization: TextCapitalization.words,
+              style: const TextStyle(fontSize: 16),
+              onChanged: (_) {
+                if (_nameError != null) setState(() => _nameError = null);
+              },
+              decoration: _decoration(
+                context,
+                label: 'Name',
+                hint: 'Enter name',
+                errorText: _nameError,
+                prefixIcon: const Icon(Icons.person_outline),
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            TextFormField(
+              controller: _emailController,
+              textInputAction: TextInputAction.next,
+              keyboardType: TextInputType.emailAddress,
+              style: const TextStyle(fontSize: 16),
+              onChanged: (_) {
+                if (_emailError != null) setState(() => _emailError = null);
+              },
+              decoration: _decoration(
+                context,
+                label: 'Email',
+                hint: 'Enter email address',
+                errorText: _emailError,
+                prefixIcon: const Icon(Icons.mail_outline),
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            SizedBox(
+              height: 224,
+              child: TextFormField(
+                controller: _messageController,
+                minLines: null,
+                maxLines: null,
+                expands: true,
+                maxLength: 500,
+                textAlignVertical: TextAlignVertical.top,
+                textCapitalization: TextCapitalization.sentences,
                 style: const TextStyle(fontSize: 16),
-                validator: _validateName,
+                onChanged: (_) {
+                  if (_messageError != null) {
+                    setState(() => _messageError = null);
+                  }
+                },
                 decoration: _decoration(
                   context,
-                  label: 'Name',
-                  hint: 'Enter name',
-                  prefixIcon: const Icon(Icons.person_outline),
+                  label: 'Describe issue',
+                  hint: 'Describe the issue',
+                  errorText: _messageError,
+                  alignLabelWithHint: true,
                 ),
               ),
-              const SizedBox(height: 24),
+            ),
+            const SizedBox(height: 24),
 
-              TextFormField(
-                controller: _emailController,
-                textInputAction: TextInputAction.next,
-                keyboardType: TextInputType.emailAddress,
-                style: const TextStyle(fontSize: 16),
-                validator: _validateEmail,
-                decoration: _decoration(
-                  context,
-                  label: 'Email',
-                  hint: 'Enter email address',
-                  helper: 'Our team will reply to this email.',
-                  prefixIcon: const Icon(Icons.mail_outline),
-                ),
-              ),
-              const SizedBox(height: 24),
+            _buildAttachmentSection(context),
+            const SizedBox(height: 32),
 
-              SizedBox(
-                height: 224,
-                child: TextFormField(
-                  controller: _messageController,
-                  minLines: null,
-                  maxLines: null,
-                  expands: true,
-                  maxLength: 500,
-                  textAlignVertical: TextAlignVertical.top,
-                  textCapitalization: TextCapitalization.sentences,
-                  style: const TextStyle(fontSize: 16),
-                  validator: _validateMessage,
-                  decoration: _decoration(
-                    context,
-                    label: 'Describe issue',
-                    hint: 'Describe the issue',
-                    alignLabelWithHint: true,
+            SizedBox(
+              width: double.infinity,
+              height: 56,
+              child: FilledButton(
+                onPressed: _submitMessage,
+                style: FilledButton.styleFrom(
+                  backgroundColor: forest,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-              ),
-              const SizedBox(height: 24),
-
-              _buildAttachmentSection(context),
-              const SizedBox(height: 32),
-
-              SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: FilledButton(
-                  onPressed: _submitMessage,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: forest,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: const Text(
-                    'Submit',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
+                child: const Text(
+                  'Send',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

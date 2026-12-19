@@ -44,13 +44,13 @@ class _LoginScreenState extends State<LoginScreen> {
     final email = value?.trim() ?? '';
 
     if (email.isEmpty) {
-      return 'Email wajib diisi';
+      return 'Email is required';
     }
 
     final valid = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
 
     if (!valid) {
-      return 'Format email tidak valid';
+      return 'Invalid email format';
     }
 
     return null;
@@ -58,13 +58,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
   String? _validatePassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Password wajib diisi';
+      return 'Password is required';
     }
 
     if (value.length < 6) {
-      return 'Password minimal 6 karakter';
+      return 'Password must be at least 6 characters';
     }
-
     return null;
   }
 

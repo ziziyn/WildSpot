@@ -43,9 +43,9 @@ class _SettingsGroup {
 /// Bentuk kartu bersama: sudut dari token + garis tipis `outlineVariant`
 /// supaya batas kartu jelas terhadap background scaffold.
 RoundedRectangleBorder _cardShape(ColorScheme cs) => RoundedRectangleBorder(
-      borderRadius: const BorderRadius.all(WsRadius.lg),
-      side: BorderSide(color: cs.outlineVariant, width: 1),
-    );
+  borderRadius: const BorderRadius.all(WsRadius.lg),
+  side: BorderSide(color: cs.outlineVariant, width: 1),
+);
 
 // ─────────────────────────────────────────────
 //  Page
