@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wild_spot/pages/privacy_policy_page.dart';
 
 import '../core/app_theme.dart';
 import 'settings/account_settings_page.dart';
@@ -159,12 +160,19 @@ class SettingsPage extends StatelessWidget {
           ),
         ],
       ),
-      const _SettingsGroup(
-        title: 'Support & Legal',
+      _SettingsGroup(
+        title: 'More Information',
         items: [
           _SettingsItem(
-            icon: Icons.info_outline,
-            title: 'About WildSpot',
+            icon: Icons.privacy_tip_outlined,
+            title: 'Privacy Policy',
+            subtitle: 'How we collect and use your data',
+            onTap: () => _open(context, const PrivacyPolicyPage()),
+          ),
+          _SettingsItem(
+            icon: Icons.description_outlined,
+            title: 'Terms of Service',
+            subtitle: 'Rules for using WildSpot',
             onTap: _noop,
           ),
         ],
