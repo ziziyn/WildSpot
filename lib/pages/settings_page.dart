@@ -4,6 +4,7 @@ import 'package:wild_spot/pages/terms_of_service.dart';
 
 import '../core/app_theme.dart';
 import 'settings/account_settings_page.dart';
+import 'settings/app_appearance.page.dart';
 import 'settings/location_settings_page.dart';
 import 'settings/notification_settings_page.dart';
 import 'settings/privacy_settings_page.dart';
@@ -148,16 +149,16 @@ class SettingsPage extends StatelessWidget {
             subtitle: 'Alerts for nearby species and missions',
             onTap: () => _open(context, const NotificationSettingsPage()),
           ),
-          const _SettingsItem(
+          _SettingsItem(
             icon: Icons.palette_outlined,
             title: 'App Appearance',
             subtitle: 'Light Mode (Active)',
-            onTap: _noop,
+            onTap: () => _open(context, const AppAppearancePage()),
           ),
           _SettingsItem(
             icon: Icons.smartphone_outlined,
             title: 'System & Storage',
-            subtitle: 'Photo quality, data usage, and cache',
+            subtitle: 'Offline maps and cache management',
             onTap: () => _open(context, const SystemStoragePage()),
           ),
         ],
