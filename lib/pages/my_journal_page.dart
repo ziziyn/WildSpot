@@ -80,7 +80,7 @@ final _kMockLogs = <_JournalLog>[
     location: 'Sherwood North',
     latitude: 53.2087,
     longitude: -1.0802,
-    createdAt: DateTime(2023, 10, 24, 9, 41),
+    createdAt: DateTime(2026, 12, 19, 9, 41),
   ),
   _JournalLog(
     id: 'log-02',
@@ -93,7 +93,7 @@ final _kMockLogs = <_JournalLog>[
     location: 'Old Oak Glade',
     latitude: 53.2051,
     longitude: -1.0733,
-    createdAt: DateTime(2023, 10, 22, 14, 5),
+    createdAt: DateTime(2026, 12, 18, 14, 5),
     pinned: true,
   ),
   _JournalLog(
@@ -107,7 +107,7 @@ final _kMockLogs = <_JournalLog>[
     location: 'Whispering Pines',
     latitude: 53.2139,
     longitude: -1.0911,
-    createdAt: DateTime(2023, 10, 18, 11, 20),
+    createdAt: DateTime(2026, 12, 16, 11, 20),
   ),
   _JournalLog(
     id: 'log-04',
@@ -120,7 +120,7 @@ final _kMockLogs = <_JournalLog>[
     location: 'Whispering Pines',
     latitude: 53.2141,
     longitude: -1.0905,
-    createdAt: DateTime(2023, 10, 15, 8, 12),
+    createdAt: DateTime(2026, 12, 14, 8, 12),
   ),
   _JournalLog(
     id: 'log-05',
@@ -133,7 +133,7 @@ final _kMockLogs = <_JournalLog>[
     location: 'Sherwood North',
     latitude: 53.2090,
     longitude: -1.0798,
-    createdAt: DateTime(2023, 10, 12, 16, 48),
+    createdAt: DateTime(2026, 12, 9, 16, 48),
   ),
   _JournalLog(
     id: 'log-06',
@@ -145,7 +145,7 @@ final _kMockLogs = <_JournalLog>[
     location: 'Old Oak Glade',
     latitude: 53.2049,
     longitude: -1.0741,
-    createdAt: DateTime(2023, 10, 10, 10, 30),
+    createdAt: DateTime(2026, 12, 3, 10, 30),
   ),
   _JournalLog(
     id: 'log-07',
@@ -157,7 +157,7 @@ final _kMockLogs = <_JournalLog>[
     location: 'Sherwood North',
     latitude: 53.2084,
     longitude: -1.0811,
-    createdAt: DateTime(2023, 10, 8, 13, 2),
+    createdAt: DateTime(2026, 11, 24, 13, 2),
   ),
   _JournalLog(
     id: 'log-08',
@@ -170,7 +170,7 @@ final _kMockLogs = <_JournalLog>[
     location: 'Whispering Pines',
     latitude: 53.2132,
     longitude: -1.0922,
-    createdAt: DateTime(2023, 10, 5, 18, 14),
+    createdAt: DateTime(2026, 11, 15, 18, 14),
   ),
   _JournalLog(
     id: 'log-09',
@@ -182,7 +182,7 @@ final _kMockLogs = <_JournalLog>[
     location: 'Old Oak Glade',
     latitude: 53.2055,
     longitude: -1.0729,
-    createdAt: DateTime(2023, 10, 3, 9, 7),
+    createdAt: DateTime(2026, 11, 6, 9, 7),
   ),
   _JournalLog(
     id: 'log-10',
@@ -194,7 +194,7 @@ final _kMockLogs = <_JournalLog>[
     location: 'Sherwood North',
     latitude: 53.2079,
     longitude: -1.0820,
-    createdAt: DateTime(2023, 10, 1, 15, 36),
+    createdAt: DateTime(2026, 10, 28, 15, 36),
   ),
   _JournalLog(
     id: 'log-11',
@@ -207,7 +207,7 @@ final _kMockLogs = <_JournalLog>[
     location: 'Old Oak Glade',
     latitude: 53.2047,
     longitude: -1.0738,
-    createdAt: DateTime(2023, 9, 28, 7, 55),
+    createdAt: DateTime(2026, 10, 14, 7, 55),
   ),
   _JournalLog(
     id: 'log-12',
@@ -219,7 +219,7 @@ final _kMockLogs = <_JournalLog>[
     location: 'Whispering Pines',
     latitude: 53.2145,
     longitude: -1.0899,
-    createdAt: DateTime(2023, 9, 25, 12, 40),
+    createdAt: DateTime(2026, 10, 3, 12, 40),
   ),
 ];
 
@@ -351,6 +351,7 @@ class _MyJournalPageState extends State<MyJournalPage> {
   // Kosong = All (tanpa filter kategori).
   Set<SpeciesCategory> _selected = {};
   DateTimeRange? _range;
+  _DatePreset? _preset; // null = tanpa filter tanggal
 
   bool get _allSelected => _selected.isEmpty;
 
@@ -460,9 +461,13 @@ class _MyJournalPageState extends State<MyJournalPage> {
                   ),
                 ),
                 _DateRangeMenu(
+                  preset: _preset,
                   range: _range,
                   initialFocusedDay: DateTime.now(),
-                  onChanged: (range) => setState(() => _range = range),
+                  onChanged: (preset, range) => setState(() {
+                    _preset = preset;
+                    _range = range;
+                  }),
                 ),
               ],
             ),
@@ -665,29 +670,66 @@ class _PinnedBadge extends StatelessWidget {
 //  FILTER TANGGAL: tombol Date + menu kalender mini (MenuAnchor)
 // ═══════════════════════════════════════════════════════════════════
 
+/// Pilihan cepat pada menu Date. Hanya [custom] yang membuka kalender.
+enum _DatePreset {
+  today('Today'),
+  yesterday('Yesterday'),
+  thisWeek('This Week'),
+  thisMonth('This Month'),
+  custom('Custom Range');
+
+  const _DatePreset(this.label);
+  final String label;
+}
+
+/// Rentang tanggal untuk preset cepat (minggu dimulai Minggu, sama dengan
+/// kalender; berakhir hari ini karena tidak ada log di masa depan).
+DateTimeRange _rangeForPreset(_DatePreset preset, DateTime now) {
+  final today = DateTime(now.year, now.month, now.day);
+  switch (preset) {
+    case _DatePreset.today:
+      return DateTimeRange(start: today, end: today);
+    case _DatePreset.yesterday:
+      final y = DateTime(now.year, now.month, now.day - 1);
+      return DateTimeRange(start: y, end: y);
+    case _DatePreset.thisWeek:
+      return DateTimeRange(
+        start: DateTime(now.year, now.month, now.day - (now.weekday % 7)),
+        end: today,
+      );
+    case _DatePreset.thisMonth:
+      return DateTimeRange(start: DateTime(now.year, now.month, 1), end: today);
+    case _DatePreset.custom:
+      return DateTimeRange(start: today, end: today);
+  }
+}
+
 class _DateRangeMenu extends StatelessWidget {
   const _DateRangeMenu({
+    required this.preset,
     required this.range,
     required this.initialFocusedDay,
     required this.onChanged,
   });
 
+  /// Pilihan yang sedang aktif (diberi tanda centang); null = tanpa filter.
+  final _DatePreset? preset;
   final DateTimeRange? range;
 
   /// Bulan yang tampil saat kalender dibuka tanpa rentang terpilih.
   final DateTime initialFocusedDay;
-  final ValueChanged<DateTimeRange?> onChanged;
+  final void Function(_DatePreset? preset, DateTimeRange? range) onChanged;
 
-  /// Membuka kalender sebagai popover tepat di bawah tombol Date.
-  /// Memakai showDialog (bukan MenuAnchor) karena TableCalendar tidak
+  /// Popover tepat di bawah tombol Date, rapat ke tepi kanan layar. Dipakai
+  /// bersama oleh menu pilihan cepat dan kalender supaya posisi dan lebarnya
+  /// identik. Memakai showDialog (bukan MenuAnchor) karena TableCalendar tidak
   /// kompatibel dengan panel menu (intrinsic size) dan barrier dialog
   /// selalu bisa ditutup dengan menekan area luar.
-  Future<void> _openCalendar(BuildContext context) {
+  Future<void> _showPopover(BuildContext context, WidgetBuilder contentBuilder) {
     final cs = Theme.of(context).colorScheme;
     final box = context.findRenderObject() as RenderBox;
     final buttonBottom =
         box.localToGlobal(Offset(0, box.size.height)).dy;
-    final current = range;
 
     return showDialog<void>(
       context: context,
@@ -708,14 +750,49 @@ class _DateRangeMenu extends StatelessWidget {
                 borderRadius: const BorderRadius.all(WsRadius.lg),
                 side: BorderSide(color: cs.outlineVariant),
               ),
-              child: _RangeCalendar(
-                initialRange: current,
-                initialFocusedDay: current?.start ?? initialFocusedDay,
-                onChanged: onChanged,
-              ),
+              child: contentBuilder(dialogContext),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Menu pilihan cepat (Today … Custom Range).
+  Future<void> _openPresetMenu(BuildContext context) {
+    final now = DateTime.now();
+
+    return _showPopover(
+      context,
+      (dialogContext) => _DatePresetList(
+        selected: preset,
+        now: now,
+        onSelected: (item) {
+          Navigator.of(dialogContext).pop();
+          if (item == _DatePreset.custom) {
+            // Kalender muncul di posisi yang sama dengan menu ini.
+            if (context.mounted) _openCalendar(context);
+          } else if (item == preset) {
+            // Menekan pilihan yang sedang aktif = hapus filter.
+            onChanged(null, null);
+          } else {
+            onChanged(item, _rangeForPreset(item, now));
+          }
+        },
+      ),
+    );
+  }
+
+  /// Kalender rentang tanggal; hanya dibuka lewat Custom Range.
+  Future<void> _openCalendar(BuildContext context) {
+    final current = range;
+
+    return _showPopover(
+      context,
+      (_) => _RangeCalendar(
+        initialRange: current,
+        initialFocusedDay: current?.start ?? initialFocusedDay,
+        onChanged: (r) => onChanged(r == null ? null : _DatePreset.custom, r),
       ),
     );
   }
@@ -724,46 +801,140 @@ class _DateRangeMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final selectedRange = range;
+    final selectedPreset = preset;
 
     final labelStyle = tt.bodyLarge!.copyWith(fontWeight: FontWeight.w600);
+    // Tinggi 40dp (sama dengan chip kategori) agar area tap x bisa penuh.
     final buttonStyle = FilledButton.styleFrom(
-      minimumSize: const Size(0, 36),
+      minimumSize: const Size(0, 40),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       textStyle: labelStyle,
     );
+    // Saat filter aktif, sisi kanan dikosongkan untuk area tap x.
+    final activeStyle = FilledButton.styleFrom(
+      minimumSize: const Size(0, 40),
+      padding: const EdgeInsets.only(left: 16),
+      textStyle: labelStyle,
+    );
 
-    // Belum ada rentang: tombol tonal "Date".
+    // Belum ada filter: tombol tonal "Date".
     if (selectedRange == null) {
       return FilledButton.tonalIcon(
-        onPressed: () => _openCalendar(context),
+        onPressed: () => _openPresetMenu(context),
         style: buttonStyle,
         icon: const Icon(Icons.calendar_today_outlined, size: 20),
         label: const Text('Date'),
       );
     }
 
-    // Ada rentang: tombol terisi + ikon x untuk menghapus filter.
+    // Preset cepat menampilkan namanya; Custom Range menampilkan tanggalnya.
+    final buttonLabel =
+        (selectedPreset == null || selectedPreset == _DatePreset.custom)
+            ? _rangeButtonLabel(selectedRange)
+            : selectedPreset.label;
+
+    // Ada filter: tombol terisi + ikon x untuk menghapus filter.
     return FilledButton(
-      onPressed: () => _openCalendar(context),
-      style: buttonStyle,
+      onPressed: () => _openPresetMenu(context),
+      style: activeStyle,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(Icons.calendar_today_outlined, size: 20),
           const SizedBox(width: 8),
-          Text(_rangeButtonLabel(selectedRange)),
-          const SizedBox(width: 8),
+          Text(buttonLabel),
+          const SizedBox(width: 4),
           Tooltip(
             message: 'Clear date filter',
-            child: InkResponse(
-              onTap: () => onChanged(null),
-              radius: 18,
-              child: const Padding(
-                padding: EdgeInsets.all(2),
-                child: Icon(Icons.close, size: 20),
+            child: InkWell(
+              onTap: () => onChanged(null, null),
+              customBorder: const CircleBorder(),
+              child: const SizedBox(
+                width: 40,
+                height: 40,
+                child: Center(child: Icon(Icons.close, size: 20)),
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Isi popover pilihan cepat: judul + subtitle tanggal, centang di kanan
+/// untuk pilihan yang aktif.
+class _DatePresetList extends StatelessWidget {
+  const _DatePresetList({
+    required this.selected,
+    required this.now,
+    required this.onSelected,
+  });
+
+  final _DatePreset? selected;
+  final DateTime now;
+  final ValueChanged<_DatePreset> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final item in _DatePreset.values)
+            Semantics(
+              button: true,
+              selected: item == selected,
+              child: InkWell(
+                onTap: () => onSelected(item),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 56),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.label,
+                                style: tt.bodyLarge!.copyWith(
+                                  fontWeight: item == selected
+                                      ? FontWeight.w700
+                                      : FontWeight.w400,
+                                  color: item == selected
+                                      ? cs.primary
+                                      : cs.onSurface,
+                                ),
+                              ),
+                              // Subtitle tanggal; Custom Range tidak punya.
+                              if (item != _DatePreset.custom)
+                                Text(
+                                  _rangeButtonLabel(_rangeForPreset(item, now)),
+                                  style: tt.bodySmall!.copyWith(
+                                    color: cs.onSurfaceVariant,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        if (item == selected)
+                          Icon(Icons.check, size: 24, color: cs.primary),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -990,15 +1161,23 @@ class _LogDetailSheetState extends State<_LogDetailSheet> {
           'removed from your journal. This cannot be undone.',
         ),
         actions: [
-          TextButton(
+          // Outline sama untuk kedua tombol (cs.outline, seperti chip lain)
+          // agar jelas terbaca sebagai tombol.
+          OutlinedButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Keep log'),
+            style: OutlinedButton.styleFrom(
+              side: BorderSide(color: cs.outline),
+            ),
+            child: const Text('Keep'),
           ),
-          TextButton(
+          OutlinedButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            style: TextButton.styleFrom(foregroundColor: cs.error),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: cs.error,
+              side: BorderSide(color: cs.outline),
+            ),
             child: const Text(
-              'Delete log',
+              'Delete',
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
