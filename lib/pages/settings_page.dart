@@ -152,7 +152,7 @@ class SettingsPage extends StatelessWidget {
           _SettingsItem(
             icon: Icons.palette_outlined,
             title: 'App Appearance',
-            subtitle: 'Light Mode (Active)',
+            subtitle: 'Theme, text size, and display preferences',
             onTap: () => _open(context, const AppAppearancePage()),
           ),
           _SettingsItem(
