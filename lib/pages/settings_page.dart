@@ -7,6 +7,7 @@ import 'settings/account_settings_page.dart';
 import 'settings/location_settings_page.dart';
 import 'settings/notification_settings_page.dart';
 import 'settings/privacy_settings_page.dart';
+import 'settings/system_storage_page.dart';
 
 // ─────────────────────────────────────────────
 //  Data menu — semua teks ada di satu tempat
@@ -153,11 +154,11 @@ class SettingsPage extends StatelessWidget {
             subtitle: 'Light Mode (Active)',
             onTap: _noop,
           ),
-          const _SettingsItem(
+          _SettingsItem(
             icon: Icons.smartphone_outlined,
             title: 'System & Storage',
-            subtitle: 'Offline maps and cache management',
-            onTap: _noop,
+            subtitle: 'Photo quality, data usage, and cache',
+            onTap: () => _open(context, const SystemStoragePage()),
           ),
         ],
       ),
